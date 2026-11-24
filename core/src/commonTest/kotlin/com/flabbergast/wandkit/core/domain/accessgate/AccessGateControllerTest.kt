@@ -503,6 +503,41 @@ class AccessGateControllerTest {
     }
 
     @Test
+    fun claim_storesTheCodeFromTheResponse_notTheTypedOne() = runTest {
+        val controller = blockedController()
+        repository.onClaim = { Result.success(AccessGateClaim(code = "OTHER999", claimCount = 1, kind = "referral")) }
+
+        controller.submitCode("ANA1234")
+
+        assertEquals("OTHER999", store.pass?.code)
+    }
+
+    @Test
+    fun invitedTitle_thatThrows_fallsBackToTheUsualTitle_andKeepsPrefilling() = runTest {
+        val controller = controller()
+        store.lastKnownEnabled = true
+        controller.start(WandKitAccessGateOptions(invitedTitle = { error("boom") }))
+
+        detections.value = detection()
+
+        assertNull(controller.screen.value.invitedTitle)
+        assertEquals("ANA-1234", controller.screen.value.prefillCode)
+    }
+
+    @Test
+    fun restartWithoutTheOption_dropsTheStaleInvitedTitle() = runTest {
+        val controller = controller()
+        store.lastKnownEnabled = true
+        controller.start(WandKitAccessGateOptions(invitedTitle = { "Invite from $it" }))
+        detections.value = detection()
+
+        controller.start(options)
+
+        assertEquals("ANA-1234", controller.screen.value.prefillCode)
+        assertNull(controller.screen.value.invitedTitle)
+    }
+
+    @Test
     fun claim_noInvitesLeft_showsTheServerMessage() = runTest {
         assertClaimShowsError(
             AccessGateApiException(409, ERROR_CODE_NO_INVITES_LEFT, "This invite has no uses left."),

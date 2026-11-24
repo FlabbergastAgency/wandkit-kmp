@@ -78,7 +78,13 @@ private fun <T> Result<T>.toAccessGateResult(): Result<T> {
     val error = exceptionOrNull() ?: return this
     if (error is CancellationException) throw error
     if (error is WandKitHttpException) {
-        return Result.failure(AccessGateApiException(error.statusCode, error.errorBody?.code, error.errorBody?.message))
+        return Result.failure(
+            AccessGateApiException(
+                statusCode = error.statusCode,
+                errorCode = error.errorBody?.code,
+                serverMessage = error.errorBody?.message,
+            ),
+        )
     }
     return this
 }

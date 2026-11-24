@@ -79,7 +79,7 @@ public class WandKitAccessGateActivity : ComponentActivity() {
             val state by WandKitAccessGateUi.viewState.collectAsState(initial = WandKitAccessGateUi.currentViewState)
             // Survives rotation, dark mode and font scale changes, and the
             // offline detour after a failed claim.
-            var code by rememberSaveable { mutableStateOf("") }
+            var code by rememberSaveable { mutableStateOf(state.prefillCode.orEmpty()) }
             var isCodeEdited by rememberSaveable { mutableStateOf(false) }
 
             // A referral detected after the gate is up lands here too.

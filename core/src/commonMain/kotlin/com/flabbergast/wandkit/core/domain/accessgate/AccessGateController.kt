@@ -137,7 +137,7 @@ internal class AccessGateController(
      */
     fun start(options: WandKitAccessGateOptions?) {
         cancelWork()
-        _screen.update { it.copy(isSubmitting = false, claimErrorMessage = null) }
+        _screen.update { it.copy(isSubmitting = false, claimErrorMessage = null, invitedTitle = null, prefillCode = null) }
 
         if (options == null) {
             onStateChange = null
@@ -243,13 +243,19 @@ internal class AccessGateController(
                 val name = detection?.properties?.get(INVITER_NAME_KEY)?.trim()?.takeIf { it.isNotEmpty() }
                 _screen.update {
                     it.copy(
-                        invitedTitle = name?.let { invitedTitle?.invoke(it) },
+                        invitedTitle = name?.let(::invitedTitleFor),
                         prefillCode = detection?.code,
                     )
                 }
             }
         }
     }
+
+    /** The host's lambda must never take the collector down. */
+    private fun invitedTitleFor(name: String): String? =
+        runCatching { invitedTitle?.invoke(name) }
+            .onFailure { logger.warn(LOGGER_TAG, "invitedTitle threw, using the usual title", it) }
+            .getOrNull()
 
     // Launch sequence
 
