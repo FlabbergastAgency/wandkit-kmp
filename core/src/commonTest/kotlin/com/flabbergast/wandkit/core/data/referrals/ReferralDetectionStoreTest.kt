@@ -51,6 +51,24 @@ class ReferralDetectionStoreTest {
     }
 
     @Test
+    fun updatesFollowTheStoredDetection() {
+        val store = createReferralDetectionStore(InMemoryKeyValueStore(), createJson())
+        val detection = ReferralDetection(
+            referralId = "a3f1",
+            code = "INVITE10",
+            campaign = "invite-5-for-1-year",
+            inviterId = "user_123",
+        )
+        assertNull(store.detectionUpdates.value)
+
+        store.setDetection(detection)
+        assertEquals(detection, store.detectionUpdates.value)
+
+        store.clearDetection()
+        assertNull(store.detectionUpdates.value)
+    }
+
+    @Test
     fun failureCountAccumulatesAcrossLaunches() {
         val store = InMemoryKeyValueStore()
         val json = createJson()

@@ -7,6 +7,7 @@ import com.flabbergast.wandkit.core.accessgate.isBlocking
 import com.flabbergast.wandkit.core.config.WandKitAccessGateOptions
 import com.flabbergast.wandkit.core.data.accessgate.AccessGateStore
 import com.flabbergast.wandkit.core.domain.infrastructure.logger.Logger
+import com.flabbergast.wandkit.core.domain.referrals.ReferralDetection
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -48,6 +49,10 @@ internal data class AccessGateScreenState(
     val serverMessage: String? = null,
     /** "Need a code?" link target; `null` hides the link. */
     val helpUrl: String? = null,
+    /** Gate title for a detected inviter; wins over [serverTitle] and hides the help link. */
+    val invitedTitle: String? = null,
+    /** The detected referral's code, for the screen to prefill an untouched code field. */
+    val prefillCode: String? = null,
 )
 
 internal val ACCESS_GATE_STATUS_TIMEOUT: Duration = 10.seconds
@@ -55,6 +60,8 @@ internal val ACCESS_GATE_CLAIM_TIMEOUT: Duration = 15.seconds
 internal val ACCESS_GATE_FOREGROUND_RECHECK_INTERVAL: Duration = 5.minutes
 
 private const val LOGGER_TAG = "[AccessGate]"
+private const val INVITER_NAME_KEY = "inviter_name"
+private const val CLAIM_KIND_REFERRAL = "referral"
 
 /**
  * Drives the invite gate: the launch-time check against a cached pass (or the
@@ -90,6 +97,9 @@ internal class AccessGateController(
     private val clock: Clock = Clock.System,
     private val statusTimeout: Duration = ACCESS_GATE_STATUS_TIMEOUT,
     private val claimTimeout: Duration = ACCESS_GATE_CLAIM_TIMEOUT,
+    /** The referral detected for this install, changing as detection finishes. */
+    private val detections: StateFlow<ReferralDetection?> = MutableStateFlow(null),
+    private val clearDetection: () -> Unit = {},
 ) {
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
@@ -105,10 +115,12 @@ internal class AccessGateController(
 
     private var presenter: AccessGatePresenter? = null
     private var onStateChange: ((WandKitAccessGateState) -> Unit)? = null
+    private var invitedTitle: ((String) -> String)? = null
     private var isConfigured = false
     private var statusJob: Job? = null
     private var claimJob: Job? = null
     private var foregroundRecheckJob: Job? = null
+    private var detectionJob: Job? = null
 
     /**
      * When a cached pass's status was last checked - by the launch sequence or
@@ -129,6 +141,7 @@ internal class AccessGateController(
 
         if (options == null) {
             onStateChange = null
+            invitedTitle = null
             isConfigured = false
             return
         }
@@ -151,7 +164,9 @@ internal class AccessGateController(
 
         this.presenter = presenter
         onStateChange = options.onStateChange
+        invitedTitle = options.invitedTitle
         isConfigured = true
+        observeDetections()
         runLaunchSequence()
     }
 
@@ -219,6 +234,21 @@ internal class AccessGateController(
         onStateChange = null
         scope.cancel()
         presenter?.dismiss()
+    }
+
+    /** Follows the detection so a referral found after the gate is up still brands it. */
+    private fun observeDetections() {
+        detectionJob = scope.launch {
+            detections.collect { detection ->
+                val name = detection?.properties?.get(INVITER_NAME_KEY)?.trim()?.takeIf { it.isNotEmpty() }
+                _screen.update {
+                    it.copy(
+                        invitedTitle = name?.let { invitedTitle?.invoke(it) },
+                        prefillCode = detection?.code,
+                    )
+                }
+            }
+        }
     }
 
     // Launch sequence
@@ -370,6 +400,7 @@ internal class AccessGateController(
                 store.pass = pass
                 store.lastKnownEnabled = true
                 logger.debug(LOGGER_TAG, "Invite code claimed (claim count ${claim.claimCount})")
+                if (claim.kind == CLAIM_KIND_REFERRAL) clearDetection()
                 setState(WandKitAccessGateState.Passed(pass))
             }
             .onFailure(::handleClaimError)
@@ -387,7 +418,9 @@ internal class AccessGateController(
         val message = when {
             error.errorCode == ERROR_CODE_NOT_FOUND -> AccessGateStrings.ERROR_NOT_FOUND
             error.errorCode == ERROR_CODE_EXPIRED -> AccessGateStrings.ERROR_EXPIRED
-            error.errorCode == ERROR_CODE_REVOKED -> AccessGateStrings.ERROR_REVOKED
+            error.errorCode == ERROR_CODE_REVOKED -> error.serverMessage ?: AccessGateStrings.ERROR_REVOKED
+            error.errorCode == ERROR_CODE_NO_INVITES_LEFT -> error.serverMessage ?: AccessGateStrings.ERROR_NO_INVITES_LEFT
+            error.errorCode == ERROR_CODE_REFERRAL_UNAVAILABLE -> error.serverMessage ?: AccessGateStrings.ERROR_REFERRAL_UNAVAILABLE
             error.errorCode == ERROR_CODE_ALREADY_USED -> AccessGateStrings.ERROR_ALREADY_USED
             error.statusCode == 429 -> AccessGateStrings.ERROR_RATE_LIMITED
             else -> {
@@ -418,6 +451,7 @@ internal class AccessGateController(
         statusJob?.cancel()
         claimJob?.cancel()
         foregroundRecheckJob?.cancel()
+        detectionJob?.cancel()
     }
 
     /** Runs [block] on the controller's thread - inline when already on it. */

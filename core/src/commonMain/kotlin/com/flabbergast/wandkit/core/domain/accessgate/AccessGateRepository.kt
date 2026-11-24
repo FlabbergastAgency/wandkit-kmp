@@ -43,12 +43,16 @@ internal enum class AccessGateCodeStatus {
 internal data class AccessGateClaim(
     val code: String,
     val claimCount: Int,
+    /** `access_code` or `referral`; `null` when the server did not say. */
+    val kind: String? = null,
 )
 
 /** A non-2xx answer. [errorCode] is the envelope's `code`, e.g. `access_code_not_found`. */
 internal class AccessGateApiException(
     val statusCode: Int,
     val errorCode: String?,
+    /** The envelope's human-readable `message`, when the server sent one. */
+    val serverMessage: String? = null,
 ) : Exception("Access gate call failed with HTTP $statusCode (${errorCode ?: "no error code"})")
 
 /** A call that did not answer within its budget; handled exactly like a transport error. */
@@ -62,3 +66,9 @@ internal const val ERROR_CODE_REVOKED = "access_code_revoked"
 
 /** 409: a capped (e.g. single-use) code other installs have already used up. */
 internal const val ERROR_CODE_ALREADY_USED = "access_code_already_used"
+
+/** 409: the inviter has spent every invite. */
+internal const val ERROR_CODE_NO_INVITES_LEFT = "referral_no_invites_left"
+
+/** 409: the referral's campaign is expired or paused. */
+internal const val ERROR_CODE_REFERRAL_UNAVAILABLE = "referral_unavailable"

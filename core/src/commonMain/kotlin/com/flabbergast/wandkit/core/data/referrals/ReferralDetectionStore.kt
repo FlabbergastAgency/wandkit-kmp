@@ -2,6 +2,8 @@ package com.flabbergast.wandkit.core.data.referrals
 
 import com.flabbergast.wandkit.core.domain.referrals.ReferralDetection
 import com.flabbergast.wandkit.core.platform.KeyValueStore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.Json
 
 /**
@@ -16,6 +18,9 @@ internal interface ReferralDetectionStore {
     val detectionAttempted: Boolean
 
     val detection: ReferralDetection?
+
+    /** [detection] as it changes, so a screen that is already up can react to a detection that lands later. */
+    val detectionUpdates: StateFlow<ReferralDetection?>
 
     /** How many transient failures detection has already retried through. */
     val detectionFailureCount: Int
@@ -50,11 +55,15 @@ private class ReferralDetectionStoreImpl(
             runCatching { json.decodeFromString(ReferralDetection.serializer(), stored) }.getOrNull()
         }
 
+    private val _detectionUpdates = MutableStateFlow(detection)
+    override val detectionUpdates: StateFlow<ReferralDetection?> = _detectionUpdates
+
     override fun setDetection(detection: ReferralDetection) {
         val encoded = runCatching {
             json.encodeToString(ReferralDetection.serializer(), detection)
         }.getOrNull() ?: return
         keyValueStore.putString(KEY_DETECTION, encoded)
+        _detectionUpdates.value = detection
     }
 
     override val detectionFailureCount: Int
@@ -62,6 +71,7 @@ private class ReferralDetectionStoreImpl(
 
     override fun clearDetection() {
         keyValueStore.remove(KEY_DETECTION)
+        _detectionUpdates.value = null
     }
 
     override fun markDetectionAttempted() {

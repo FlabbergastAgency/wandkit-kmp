@@ -312,6 +312,8 @@ internal class WandKitSdkContainer private constructor(
             logger = logger,
             misconfigurationLogger = accessGateMisconfigurationLogger,
             dispatcher = Dispatchers.Main.immediate,
+            detections = referralDetectionStore.detectionUpdates,
+            clearDetection = referralDetectionStore::clearDetection,
         )
     }
 

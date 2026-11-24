@@ -150,6 +150,15 @@ class AccessGateDtoTest {
     }
 
     @Test
+    fun claimResponseDecodesTheKind() {
+        val response = json.decodeFromString<AccessGateClaimResponseDto>(
+            """{"code":"ANA-1234","claim_count":2,"expires_at":null,"kind":"referral"}""",
+        )
+
+        assertEquals("referral", response.kind)
+    }
+
+    @Test
     fun errorEnvelopeDecodes() {
         val error = json.decodeFromString<WandKitApiErrorDto>(
             """{"error":"Not Found","code":"access_code_not_found","message":"access code not found"}""",

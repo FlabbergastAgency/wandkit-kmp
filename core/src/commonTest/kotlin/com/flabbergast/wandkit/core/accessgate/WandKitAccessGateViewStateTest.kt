@@ -53,6 +53,23 @@ class WandKitAccessGateViewStateTest {
     }
 
     @Test
+    fun invitedTitleWinsOverTheServerTitle_andHidesTheHelpLink() {
+        val view = accessGateViewState(
+            WandKitAccessGateState.Blocked(WandKitAccessGateBlockReason.NoCode),
+            AccessGateScreenState(
+                serverTitle = "Beta",
+                helpUrl = "https://example.com",
+                invitedTitle = "Invite from Ana",
+                prefillCode = "ANA-1234",
+            ),
+        )
+
+        assertEquals("Invite from Ana", view.title)
+        assertNull(view.helpUrl)
+        assertEquals("ANA-1234", view.prefillCode)
+    }
+
+    @Test
     fun aRevokedCachedCodeExplainsItself() {
         val view = accessGateViewState(WandKitAccessGateState.Blocked(WandKitAccessGateBlockReason.Revoked), AccessGateScreenState())
 
