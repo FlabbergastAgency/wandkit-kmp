@@ -234,7 +234,11 @@ internal class WandKitSdkContainer private constructor(
 
     internal val httpClient: WandKitHttpClient by lazy { createHttpClient(
         json = json,
-        commonInterceptor = createCommonInterceptor(config.apiKey, appConfiguration.baseUrl),
+        commonInterceptor = createCommonInterceptor(
+            apiKey = config.apiKey,
+            baseUrl = appConfiguration.baseUrl,
+            locale = { readDeviceContext(platformContext).locale },
+        ),
         appLogger = logger,
     ) }
 
