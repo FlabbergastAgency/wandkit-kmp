@@ -37,8 +37,8 @@ public data class WandKitAccessGateViewState(
     public companion object {
         public val HIDDEN: WandKitAccessGateViewState = WandKitAccessGateViewState(
             phase = Phase.Hidden,
-            title = WandKitText.ACCESS_GATE_TITLE.string,
-            message = WandKitText.ACCESS_GATE_MESSAGE.string,
+            title = "",
+            message = "",
             helpUrl = null,
             errorMessage = null,
             isSubmitting = false,
@@ -87,7 +87,6 @@ public object WandKitAccessGateUi {
     }
 }
 
-@OptIn(InternalWandKitApi::class)
 internal fun accessGateViewState(
     state: WandKitAccessGateState,
     screen: AccessGateScreenState,

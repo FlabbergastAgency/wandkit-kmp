@@ -65,7 +65,6 @@ public object WandKitReplayMasking {
  *   `wandkit-mask`.
  * - Plus whatever registered [WandKitReplayMaskProvider]s add (Compose).
  */
-@OptIn(InternalWandKitApi::class)
 internal object ReplayMasker {
     internal const val MASK_MARKER = "wandkit-mask"
 

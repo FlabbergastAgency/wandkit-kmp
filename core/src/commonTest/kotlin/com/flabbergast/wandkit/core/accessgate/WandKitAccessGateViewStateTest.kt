@@ -1,6 +1,5 @@
 package com.flabbergast.wandkit.core.accessgate
 
-import com.flabbergast.wandkit.core.InternalWandKitApi
 import com.flabbergast.wandkit.core.domain.accessgate.AccessGateScreenState
 import com.flabbergast.wandkit.core.localization.WandKitText
 import kotlin.test.Test
@@ -8,7 +7,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Instant
 
-@OptIn(InternalWandKitApi::class)
 class WandKitAccessGateViewStateTest {
     private val pass = WandKitAccessPass("K7QM-2XFT", 1, Instant.fromEpochMilliseconds(0))
 
