@@ -38,7 +38,7 @@ class WandKitTextTest {
 
     @Test
     fun screensUseWandKitTextNotTypedText() {
-        val typedText = Regex("""(\bText\(|\b(text|contentDescription|placeholder) = )"[^"]*[A-Za-z]""")
+        val typedText = Regex("""(\bText\(|\b(text|contentDescription|placeholder|primaryLabel|secondaryLabel|title|subtitle) = )"[^"]*[A-Za-z]""")
         val sources = listOf(File("src"), File("../ui-compose/src"))
             .flatMap { root -> root.walk().filter { it.extension == "kt" && "Main" in it.path }.toList() }
         assertTrue(sources.isNotEmpty())

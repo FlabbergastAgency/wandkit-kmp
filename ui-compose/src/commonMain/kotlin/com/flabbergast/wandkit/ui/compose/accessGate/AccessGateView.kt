@@ -107,7 +107,6 @@ internal object AccessGateTestTags {
     const val PROGRESS = "wandkit.accessGate.progress"
 }
 
-
 private val ContentMaxWidth = 420.dp
 private val HorizontalPadding = 24.dp
 private val ControlHeight = 56.dp

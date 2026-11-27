@@ -7,7 +7,7 @@ internal object WandKitLanguage {
     @Volatile
     var override: String? = null
         set(value) {
-            field = value?.replace('_', '-')
+            field = value?.takeIf { it.isNotBlank() }?.replace('_', '-')
         }
 
     /** The app's language as a BCP 47 tag, for the feedback web app and `Accept-Language`. */

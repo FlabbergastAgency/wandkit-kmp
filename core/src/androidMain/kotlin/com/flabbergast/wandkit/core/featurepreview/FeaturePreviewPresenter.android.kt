@@ -13,13 +13,12 @@ private const val EVENT_OPENED = "feature_preview_opened"
 private const val LOGGER_TAG = "[FeaturePreviewPresenter]"
 
 /** Fixed copy for [FeaturePreviewResolution.Generic] - there is no dashboard-managed copy to show, so it isn't fetched. */
-private val GENERIC_PREVIEW_COPY: FeaturePreviewCopy
-    get() = FeaturePreviewCopy(
-        title = WandKitText.FEATURE_PREVIEW_GENERIC_TITLE.string,
-        message = WandKitText.FEATURE_PREVIEW_GENERIC_MESSAGE.string,
-        primaryLabel = WandKitText.FEATURE_PREVIEW_CLOSE.string,
-        secondaryLabel = "",
-    )
+private fun genericPreviewCopy(): FeaturePreviewCopy = FeaturePreviewCopy(
+    title = WandKitText.FEATURE_PREVIEW_GENERIC_TITLE.string,
+    message = WandKitText.FEATURE_PREVIEW_GENERIC_MESSAGE.string,
+    primaryLabel = WandKitText.FEATURE_PREVIEW_CLOSE.string,
+    secondaryLabel = "",
+)
 
 internal actual fun presentFeaturePreviewFlow(
     container: WandKitSdkContainer,
@@ -76,7 +75,7 @@ private fun FeaturePreviewResolution.toPrompt(requestedPostId: String): FeatureP
 
     FeaturePreviewResolution.Generic -> FeaturePreviewPrompt(
         postId = requestedPostId,
-        previewCopy = GENERIC_PREVIEW_COPY,
+        previewCopy = genericPreviewCopy(),
         state = FeaturePreviewPrompt.State.Generic,
     )
 }
