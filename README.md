@@ -93,7 +93,7 @@ WandKitConfig(
 WandKit.setLocale("en")
 ```
 
-On Android, "the app's language" is the phone's language unless the app limits it: an app that doesn't ship Croatian should set `androidResources.localeFilters` or pass `locale = "en"`, or a Croatian phone gets Croatian WandKit screens. A language WandKit doesn't ship yet falls back to English.
+On Android, "the app's language" is the phone's language unless the app limits it: an app that doesn't ship Croatian should set `androidResources.localeFilters` or pass `locale = "en"`, or a Croatian phone gets Croatian WandKit screens. On iOS it is the phone's first preferred language, so pass `locale` there too if the app doesn't ship Croatian. A language WandKit doesn't ship yet falls back to English.
 
 Text you write in the dashboard (gate title and message, surveys, forms) is shown as you wrote it.
 
