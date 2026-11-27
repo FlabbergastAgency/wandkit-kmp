@@ -8,7 +8,8 @@ import com.flabbergast.wandkit.core.InternalWandKitApi
  * [com.flabbergast.wandkit.core.WandKit.setLocale] applies to the next screen.
  * Same names as the iOS SDK's `WandKitText`. On Android each one is a string
  * resource in `values/wandkit_strings.xml`, mapped in `WandKitText.android.kt`
- * so a missing resource fails the build.
+ * so a missing resource fails the build. iOS reads the same text from
+ * `WandKitTextBundled.kt`.
  */
 @InternalWandKitApi
 public enum class WandKitText {

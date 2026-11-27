@@ -25,6 +25,15 @@ class WandKitTextTest {
     }
 
     @Test
+    fun bundledTextMatchesResources() {
+        for ((dir, language) in listOf("values" to "en", "values-hr" to "hr")) {
+            val resources = strings(File(res, dir)).mapValues { it.value.replace("\\'", "'").replace("\\\"", "\"") }
+            val bundled = WandKitText.entries.associate { "wandkit_${it.name.lowercase()}" to bundledString(it, language) }
+            assertEquals(resources, bundled, "WandKitTextBundled.kt differs from $dir")
+        }
+    }
+
+    @Test
     fun everyLanguageHasEveryText() {
         val english = strings(File(res, "values"))
         val languages = res.listFiles { file -> file.name.startsWith("values-") && File(file, "wandkit_strings.xml").exists() }.orEmpty()

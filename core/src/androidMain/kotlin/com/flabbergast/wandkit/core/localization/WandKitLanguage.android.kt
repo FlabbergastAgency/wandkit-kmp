@@ -25,9 +25,9 @@ internal object AndroidLocalization {
     }
 }
 
-// Before WandKit is initialised there is no context to read resources from.
+// Before WandKit has a Context there are no resources to read.
 internal actual fun platformString(text: WandKitText): String {
-    val context = AndroidLocalization.context ?: return text.name
+    val context = AndroidLocalization.context ?: return bundledString(text, WandKitLanguage.current())
     return AndroidLocalization.resources(context, WandKitLanguage.current()).getString(text.resId)
 }
 
