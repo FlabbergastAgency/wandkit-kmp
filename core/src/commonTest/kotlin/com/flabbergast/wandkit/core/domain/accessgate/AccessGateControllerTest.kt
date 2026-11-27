@@ -551,6 +551,19 @@ class AccessGateControllerTest {
     }
 
     @Test
+    fun claim_campaignEnded_showsTheServerMessage() = runTest {
+        assertClaimShowsError(
+            AccessGateApiException(409, ERROR_CODE_CAMPAIGN_ENDED, "This invite has expired."),
+            "This invite has expired.",
+        )
+    }
+
+    @Test
+    fun claim_campaignEnded_withoutAServerMessage_showsTheDefault() = runTest {
+        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_CAMPAIGN_ENDED), AccessGateStrings.ERROR_REFERRAL_UNAVAILABLE)
+    }
+
+    @Test
     fun claim_referralUnavailable_showsTheServerMessage() = runTest {
         assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_REFERRAL_UNAVAILABLE, "Paused."), "Paused.")
     }

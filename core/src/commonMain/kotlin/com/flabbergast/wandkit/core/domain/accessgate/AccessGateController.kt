@@ -424,9 +424,10 @@ internal class AccessGateController(
         val message = when {
             error.errorCode == ERROR_CODE_NOT_FOUND -> AccessGateStrings.ERROR_NOT_FOUND
             error.errorCode == ERROR_CODE_EXPIRED -> AccessGateStrings.ERROR_EXPIRED
-            error.errorCode == ERROR_CODE_REVOKED -> error.serverMessage ?: AccessGateStrings.ERROR_REVOKED
+            error.errorCode == ERROR_CODE_REVOKED -> AccessGateStrings.ERROR_REVOKED
             error.errorCode == ERROR_CODE_NO_INVITES_LEFT -> error.serverMessage ?: AccessGateStrings.ERROR_NO_INVITES_LEFT
-            error.errorCode == ERROR_CODE_REFERRAL_UNAVAILABLE -> error.serverMessage ?: AccessGateStrings.ERROR_REFERRAL_UNAVAILABLE
+            error.errorCode == ERROR_CODE_CAMPAIGN_ENDED || error.errorCode == ERROR_CODE_REFERRAL_UNAVAILABLE ->
+                error.serverMessage ?: AccessGateStrings.ERROR_REFERRAL_UNAVAILABLE
             error.errorCode == ERROR_CODE_ALREADY_USED -> AccessGateStrings.ERROR_ALREADY_USED
             error.statusCode == 429 -> AccessGateStrings.ERROR_RATE_LIMITED
             else -> {

@@ -70,5 +70,8 @@ internal const val ERROR_CODE_ALREADY_USED = "access_code_already_used"
 /** 409: the inviter has spent every invite. */
 internal const val ERROR_CODE_NO_INVITES_LEFT = "referral_no_invites_left"
 
-/** 409: the referral's campaign is expired or paused. */
+/** 409: the referral's campaign ended, is paused or has not started. */
+internal const val ERROR_CODE_CAMPAIGN_ENDED = "referral_campaign_ended"
+
+/** 409 from the referral endpoints for the same case; the gate claim sends [ERROR_CODE_CAMPAIGN_ENDED]. */
 internal const val ERROR_CODE_REFERRAL_UNAVAILABLE = "referral_unavailable"

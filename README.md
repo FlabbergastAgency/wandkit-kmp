@@ -594,10 +594,27 @@ A code the server rejects keeps the gate up with an inline message above the fie
 | Expired (409 `access_code_expired`) | That code has expired. |
 | Revoked (409 `access_code_revoked`) | That code is no longer valid. |
 | Used up by other installs (409 `access_code_already_used`) | This code has already been used. |
+| Inviter has no invites left (409 `referral_no_invites_left`) | The server's message, or: This invite has no uses left. Ask your friend for a new one. |
+| Invite campaign ended, paused or not started (409 `referral_campaign_ended`) | The server's message, or: This invite is no longer available. |
 | Rate limited (429) | Too many attempts. Try again in a minute. |
 | Anything else | Something went wrong. Please try again. |
 
 Codes can be limited to a number of installs in the dashboard; emailed codes (bulk send, approved access requests) work on **one install**. An install that already claimed a code can always enter it again, for example after `resetAccessGate()`.
+
+### Invited gate
+
+An install that arrives through a friend's invite link can be greeted by name and have the code filled in. It builds on [referral detection](#detect-which-referral-an-install-came-from): call `WandKit.detectReferralOnFirstLaunchIfNeeded()` right after `configure`, and pass `invitedTitle`:
+
+```kotlin
+accessGate = WandKitAccessGateOptions(
+    onStateChange = { state -> /* ... */ },
+    invitedTitle = { inviterName -> "$inviterName invited you" },
+)
+```
+
+- **Title.** `invitedTitle` is called with the detected referral's `inviter_name` property and its result replaces the gate title. The code field stays; the "Need a code?" link is hidden. Without `invitedTitle`, or when the referral has no `inviter_name`, the gate keeps its usual title and link.
+- **Prefill.** The detected referral's code is put in the code field, with or without `invitedTitle`, also when detection finishes after the gate is already up. It only fills an empty field the user has not typed in. Claiming a referral code clears `WandKit.detectedReferral`.
+- **Errors.** The two referral rows in the table above show the server's message, which follows the device language (the SDK sends `Accept-Language`), and fall back to the English text when the server sends none.
 
 ### Reading the pass
 

@@ -15,7 +15,9 @@ internal actual fun readDeviceContext(platformContext: PlatformContext?): Device
         osVersion = Build.VERSION.RELEASE,
         appVersion = appVersion,
         deviceModel = Build.MODEL,
-        locale = Locale.getDefault().toLanguageTag(),
+        locale = readDeviceLocale(),
         appIdentifier = context?.packageName?.takeIf { it.isNotBlank() },
     )
 }
+
+internal actual fun readDeviceLocale(): String? = Locale.getDefault().toLanguageTag()
