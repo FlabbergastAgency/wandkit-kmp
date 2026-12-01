@@ -41,6 +41,9 @@ internal fun createHttpClient(
             accept(ContentType.Application.Json)
             // Runs per request, so a language change applies to the next call.
             header(HttpHeaders.AcceptLanguage, WandKitLanguage.current())
+            // Only WandKit sends this one, so the backend can store it for the
+            // pushes it writes; a bare Accept-Language may be the phone's.
+            header("X-WandKit-Language", WandKitLanguage.current())
         }
 
         install(ContentNegotiation) {
