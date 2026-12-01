@@ -108,7 +108,7 @@ internal fun accessGateViewState(
         helpUrl = screen.helpUrl,
         // A claim failure wins; before any attempt, a cached code that went
         // bad explains why the gate is up at all.
-        errorMessage = screen.claimErrorMessage
+        errorMessage = screen.claimError?.string
             ?: (state as? WandKitAccessGateState.Blocked)?.reason?.cachedPassInlineMessage,
         isSubmitting = screen.isSubmitting,
     )

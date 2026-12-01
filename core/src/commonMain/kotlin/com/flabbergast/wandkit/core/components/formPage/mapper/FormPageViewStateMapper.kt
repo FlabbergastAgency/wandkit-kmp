@@ -58,7 +58,7 @@ private fun mapButtons(page: FeedbackFormPage?) = buildList {
     // Thumbs / stars / single-choice auto-advance when there's no next label.
     // Text, display-name, and multi-select need an explicit primary action.
     val primaryButtonLabel = page.nextButtonLabel
-        ?: WandKitText.SURVEY_CONTINUE.string.takeIf { page.requiresExplicitPrimaryButton() }
+        ?: WandKitText.CONTINUE_BUTTON.string.takeIf { page.requiresExplicitPrimaryButton() }
 
     primaryButtonLabel?.let { label ->
         add(

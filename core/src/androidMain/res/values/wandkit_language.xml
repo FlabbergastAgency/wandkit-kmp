@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language these resources are in, so the board and the backend get the same language as the screens. -->
+    <string name="wandkit_language" translatable="false">en</string>
+</resources>

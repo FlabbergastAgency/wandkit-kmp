@@ -2,6 +2,7 @@ package com.flabbergast.wandkit.core.domain.screenshot
 
 import com.flabbergast.wandkit.core.domain.infrastructure.concurrency.FireAndForgetTask
 import com.flabbergast.wandkit.core.feedback.WandKitComposerAttachment
+import com.flabbergast.wandkit.core.localization.WandKitText
 import com.flabbergast.wandkit.core.replay.ReplayRecording
 import com.flabbergast.wandkit.core.replay.ReplayRecordingSource
 import com.flabbergast.wandkit.core.testutil.NoOpLogger
@@ -251,7 +252,7 @@ class ScreenshotPromptControllerTest {
 
         val failedPhase = controller.prompt.value?.phase
         assertIs<ScreenshotPrompt.Phase.Composing>(failedPhase)
-        assertEquals("network down", failedPhase.error)
+        assertEquals(WandKitText.SCREENSHOT_PROMPT_FAILED_GENERIC.string, failedPhase.error)
         assertFalse(failedPhase.isSending)
         assertEquals("It crashes", failedPhase.text)
 

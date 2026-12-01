@@ -42,8 +42,8 @@ internal interface AccessGatePresenter {
 internal data class AccessGateScreenState(
     /** A claim is in flight - the submit button's loading state. */
     val isSubmitting: Boolean = false,
-    /** The last claim's inline error; cleared on every new attempt. */
-    val claimErrorMessage: String? = null,
+    /** The last claim's inline error; cleared on every new attempt. Resolved when shown, so it follows a language change. */
+    val claimError: WandKitText? = null,
     /** Dashboard copy from the last status response; `null` uses the SDK default. */
     val serverTitle: String? = null,
     val serverMessage: String? = null,
@@ -126,7 +126,7 @@ internal class AccessGateController(
      */
     fun start(options: WandKitAccessGateOptions?) {
         cancelWork()
-        _screen.update { it.copy(isSubmitting = false, claimErrorMessage = null) }
+        _screen.update { it.copy(isSubmitting = false, claimError = null) }
 
         if (options == null) {
             onStateChange = null
@@ -163,7 +163,7 @@ internal class AccessGateController(
      */
     fun retry() = confined {
         if (!isConfigured || _state.value !is WandKitAccessGateState.Blocked) return@confined
-        _screen.update { it.copy(claimErrorMessage = null) }
+        _screen.update { it.copy(claimError = null) }
         runLaunchSequence()
     }
 
@@ -176,7 +176,7 @@ internal class AccessGateController(
         if (!isConfigured) return@confined
         cancelWork()
         store.pass = null
-        _screen.update { it.copy(isSubmitting = false, claimErrorMessage = null) }
+        _screen.update { it.copy(isSubmitting = false, claimError = null) }
         runLaunchSequence()
     }
 
@@ -186,7 +186,7 @@ internal class AccessGateController(
         val code = rawCode.trim()
         if (code.isEmpty() || _screen.value.isSubmitting) return@confined
 
-        _screen.update { it.copy(isSubmitting = true, claimErrorMessage = null) }
+        _screen.update { it.copy(isSubmitting = true, claimError = null) }
         claimJob?.cancel()
         claimJob = scope.launch { claim(code) }
     }
@@ -385,18 +385,18 @@ internal class AccessGateController(
             return
         }
 
-        val message = when {
-            error.errorCode == ERROR_CODE_NOT_FOUND -> WandKitText.ACCESS_GATE_ERROR_NOT_FOUND.string
-            error.errorCode == ERROR_CODE_EXPIRED -> WandKitText.ACCESS_GATE_ERROR_EXPIRED.string
-            error.errorCode == ERROR_CODE_REVOKED -> WandKitText.ACCESS_GATE_ERROR_REVOKED.string
-            error.errorCode == ERROR_CODE_ALREADY_USED -> WandKitText.ACCESS_GATE_ERROR_ALREADY_USED.string
-            error.statusCode == 429 -> WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED.string
+        val claimError = when {
+            error.errorCode == ERROR_CODE_NOT_FOUND -> WandKitText.ACCESS_GATE_ERROR_NOT_FOUND
+            error.errorCode == ERROR_CODE_EXPIRED -> WandKitText.ACCESS_GATE_ERROR_EXPIRED
+            error.errorCode == ERROR_CODE_REVOKED -> WandKitText.ACCESS_GATE_ERROR_REVOKED
+            error.errorCode == ERROR_CODE_ALREADY_USED -> WandKitText.ACCESS_GATE_ERROR_ALREADY_USED
+            error.statusCode == 429 -> WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED
             else -> {
                 logger.error(LOGGER_TAG, "Claim failed (HTTP ${error.statusCode}, ${error.errorCode ?: "no error code"})")
-                WandKitText.ACCESS_GATE_ERROR_GENERIC.string
+                WandKitText.ACCESS_GATE_ERROR_GENERIC
             }
         }
-        _screen.update { it.copy(claimErrorMessage = message) }
+        _screen.update { it.copy(claimError = claimError) }
     }
 
     // State

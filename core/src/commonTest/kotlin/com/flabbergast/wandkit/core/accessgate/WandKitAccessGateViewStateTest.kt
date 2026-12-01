@@ -61,7 +61,7 @@ class WandKitAccessGateViewStateTest {
     fun anAlreadyUsedClaimShowsItsMessageOnTheCodeField() {
         val view = accessGateViewState(
             WandKitAccessGateState.Blocked(WandKitAccessGateBlockReason.NoCode),
-            AccessGateScreenState(claimErrorMessage = WandKitText.ACCESS_GATE_ERROR_ALREADY_USED.string),
+            AccessGateScreenState(claimError = WandKitText.ACCESS_GATE_ERROR_ALREADY_USED),
         )
 
         assertEquals(WandKitAccessGateViewState.Phase.CodeEntry, view.phase)
@@ -72,7 +72,7 @@ class WandKitAccessGateViewStateTest {
     fun aClaimErrorWinsOverTheBlockReason() {
         val view = accessGateViewState(
             WandKitAccessGateState.Blocked(WandKitAccessGateBlockReason.Expired),
-            AccessGateScreenState(claimErrorMessage = WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED.string, isSubmitting = false),
+            AccessGateScreenState(claimError = WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED, isSubmitting = false),
         )
 
         assertEquals(WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED.string, view.errorMessage)

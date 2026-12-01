@@ -16,7 +16,7 @@ private const val LOGGER_TAG = "[FeaturePreviewPresenter]"
 private fun genericPreviewCopy(): FeaturePreviewCopy = FeaturePreviewCopy(
     title = WandKitText.FEATURE_PREVIEW_GENERIC_TITLE.string,
     message = WandKitText.FEATURE_PREVIEW_GENERIC_MESSAGE.string,
-    primaryLabel = WandKitText.FEATURE_PREVIEW_CLOSE.string,
+    primaryLabel = WandKitText.CLOSE.string,
     secondaryLabel = "",
 )
 

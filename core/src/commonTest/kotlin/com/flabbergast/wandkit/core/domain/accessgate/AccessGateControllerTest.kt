@@ -465,53 +465,53 @@ class AccessGateControllerTest {
 
     @Test
     fun claim_notFound_showsInlineError_andStaysOnTheField() = runTest {
-        assertClaimShowsError(AccessGateApiException(404, ERROR_CODE_NOT_FOUND), WandKitText.ACCESS_GATE_ERROR_NOT_FOUND.string)
+        assertClaimShowsError(AccessGateApiException(404, ERROR_CODE_NOT_FOUND), WandKitText.ACCESS_GATE_ERROR_NOT_FOUND)
     }
 
     @Test
     fun claim_expired_showsInlineError() = runTest {
-        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_EXPIRED), WandKitText.ACCESS_GATE_ERROR_EXPIRED.string)
+        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_EXPIRED), WandKitText.ACCESS_GATE_ERROR_EXPIRED)
     }
 
     @Test
     fun claim_revoked_showsInlineError() = runTest {
-        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_REVOKED), WandKitText.ACCESS_GATE_ERROR_REVOKED.string)
+        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_REVOKED), WandKitText.ACCESS_GATE_ERROR_REVOKED)
     }
 
     @Test
     fun claim_alreadyUsed_showsItsOwnInlineError() = runTest {
-        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_ALREADY_USED), WandKitText.ACCESS_GATE_ERROR_ALREADY_USED.string)
+        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_ALREADY_USED), WandKitText.ACCESS_GATE_ERROR_ALREADY_USED)
     }
 
     /** An older server, or a 409 this SDK does not know yet, keeps the generic message. */
     @Test
     fun claim_unknownConflict_showsGenericError() = runTest {
-        assertClaimShowsError(AccessGateApiException(409, "access_code_something_new"), WandKitText.ACCESS_GATE_ERROR_GENERIC.string)
+        assertClaimShowsError(AccessGateApiException(409, "access_code_something_new"), WandKitText.ACCESS_GATE_ERROR_GENERIC)
     }
 
     @Test
     fun claim_conflictWithoutAnErrorCode_showsGenericError() = runTest {
-        assertClaimShowsError(AccessGateApiException(409, null), WandKitText.ACCESS_GATE_ERROR_GENERIC.string)
+        assertClaimShowsError(AccessGateApiException(409, null), WandKitText.ACCESS_GATE_ERROR_GENERIC)
     }
 
     @Test
     fun claim_rateLimited_showsTryAgainInAMinute() = runTest {
-        assertClaimShowsError(AccessGateApiException(429, null), WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED.string)
+        assertClaimShowsError(AccessGateApiException(429, null), WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED)
     }
 
     @Test
     fun claim_unexpectedApiError_showsGenericError() = runTest {
-        assertClaimShowsError(AccessGateApiException(500, null), WandKitText.ACCESS_GATE_ERROR_GENERIC.string)
+        assertClaimShowsError(AccessGateApiException(500, null), WandKitText.ACCESS_GATE_ERROR_GENERIC)
     }
 
-    private fun TestScope.assertClaimShowsError(error: AccessGateApiException, expectedMessage: String) {
+    private fun TestScope.assertClaimShowsError(error: AccessGateApiException, expectedMessage: WandKitText) {
         val controller = blockedController()
         repository.onClaim = { Result.failure(error) }
 
         controller.submitCode("K7QM-2XFT")
 
         assertEquals(blocked(WandKitAccessGateBlockReason.NoCode), controller.state.value)
-        assertEquals(expectedMessage, controller.screen.value.claimErrorMessage)
+        assertEquals(expectedMessage, controller.screen.value.claimError)
         assertFalse(controller.screen.value.isSubmitting)
         assertNull(store.pass)
         assertTrue(callbacks.isEmpty())
@@ -588,12 +588,12 @@ class AccessGateControllerTest {
         val controller = blockedController()
         repository.onClaim = { Result.failure(AccessGateApiException(404, ERROR_CODE_NOT_FOUND)) }
         controller.submitCode("WRONG")
-        assertEquals(WandKitText.ACCESS_GATE_ERROR_NOT_FOUND.string, controller.screen.value.claimErrorMessage)
+        assertEquals(WandKitText.ACCESS_GATE_ERROR_NOT_FOUND, controller.screen.value.claimError)
 
         repository.onClaim = { awaitCancellation() }
         controller.submitCode("K7QM-2XFT")
 
-        assertNull(controller.screen.value.claimErrorMessage)
+        assertNull(controller.screen.value.claimError)
         assertTrue(controller.screen.value.isSubmitting)
     }
 
