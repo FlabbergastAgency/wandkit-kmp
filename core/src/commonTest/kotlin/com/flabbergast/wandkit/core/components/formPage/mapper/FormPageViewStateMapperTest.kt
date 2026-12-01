@@ -37,7 +37,7 @@ class FormPageViewStateMapperTest {
         val mapped = buttons(page(FeedbackFormPage.Content.Text(placeholder = "", maxLength = 100)))
 
         assertEquals(
-            listOf(WandKitText.SURVEY_CONTINUE.string, "Skip"),
+            listOf(WandKitText.CONTINUE_BUTTON.string, "Skip"),
             mapped.map { it.label },
         )
         assertEquals(FormPageButton.Type.PRIMARY, mapped.first().type)
@@ -55,7 +55,7 @@ class FormPageViewStateMapperTest {
             ),
         )
 
-        assertEquals(WandKitText.SURVEY_CONTINUE.string, mapped.first().label)
+        assertEquals(WandKitText.CONTINUE_BUTTON.string, mapped.first().label)
         assertEquals(FormPageButton.Type.PRIMARY, mapped.first().type)
     }
 

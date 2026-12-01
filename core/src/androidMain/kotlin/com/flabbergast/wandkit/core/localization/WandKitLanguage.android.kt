@@ -3,6 +3,7 @@ package com.flabbergast.wandkit.core.localization
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import com.flabbergast.wandkit.core.R
 import java.util.Locale
 import kotlin.concurrent.Volatile
 
@@ -31,4 +32,10 @@ internal actual fun platformString(text: WandKitText): String {
     return AndroidLocalization.resources(context, WandKitLanguage.current()).getString(text.resId)
 }
 
-internal actual fun platformLanguage(): String = Locale.getDefault().toLanguageTag()
+// The language WandKit's resources resolve to for the phone or per-app
+// locale, so an app whose localeFilters drop Croatian gets English everywhere.
+internal actual fun platformLanguage(): String {
+    val phoneLanguage = Locale.getDefault().toLanguageTag()
+    val context = AndroidLocalization.context ?: return phoneLanguage
+    return AndroidLocalization.resources(context, phoneLanguage).getString(R.string.wandkit_language)
+}

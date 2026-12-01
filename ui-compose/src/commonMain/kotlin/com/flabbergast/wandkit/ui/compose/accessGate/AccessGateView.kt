@@ -348,7 +348,7 @@ private fun OfflineContent(
         },
         actions = {
             GatePrimaryButton(
-                text = WandKitText.ACCESS_GATE_RETRY.string,
+                text = WandKitText.RETRY.string,
                 onClick = onRetry,
                 palette = palette,
                 modifier = Modifier.testTag(AccessGateTestTags.RETRY_BUTTON),
@@ -389,7 +389,7 @@ private fun CodeEntryContent(
         },
         actions = {
             GatePrimaryButton(
-                text = WandKitText.ACCESS_GATE_BUTTON.string,
+                text = WandKitText.CONTINUE_BUTTON.string,
                 onClick = onSubmit,
                 palette = palette,
                 enabled = code.isNotBlank(),

@@ -174,7 +174,7 @@ private class ScreenshotPromptControllerImpl(
                     logger.debug(LOGGER_TAG, "Screenshot report failed: $error")
                     _prompt.update { updated ->
                         val phase = updated?.phase as? ScreenshotPrompt.Phase.Composing ?: return@update updated
-                        updated.copy(phase = phase.copy(isSending = false, error = error.message ?: WandKitText.SCREENSHOT_PROMPT_FAILED_GENERIC.string))
+                        updated.copy(phase = phase.copy(isSending = false, error = WandKitText.SCREENSHOT_PROMPT_FAILED_GENERIC.string))
                     }
                 }
         }

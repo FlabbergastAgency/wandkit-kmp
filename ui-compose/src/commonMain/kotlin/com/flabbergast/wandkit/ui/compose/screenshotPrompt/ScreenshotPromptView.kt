@@ -132,16 +132,16 @@ internal fun ScreenshotPromptView(
                         ScreenshotActions(
                             primaryLabel = WandKitText.SCREENSHOT_PROMPT_REPORT.string,
                             onPrimary = component::onReport,
-                            secondaryLabel = WandKitText.SCREENSHOT_PROMPT_NOT_NOW.string,
+                            secondaryLabel = WandKitText.NOT_NOW.string,
                             onSecondary = component::onDismiss,
                         )
                     }
 
                     is ScreenshotPromptComponent.ViewState.Phase.Composing -> {
                         ScreenshotActions(
-                            primaryLabel = if (phase.error != null) WandKitText.SCREENSHOT_PROMPT_RETRY.string else WandKitText.SCREENSHOT_PROMPT_SEND.string,
+                            primaryLabel = if (phase.error != null) WandKitText.RETRY.string else WandKitText.SCREENSHOT_PROMPT_SEND.string,
                             onPrimary = component::onSend,
-                            secondaryLabel = WandKitText.SCREENSHOT_PROMPT_NOT_NOW.string,
+                            secondaryLabel = WandKitText.NOT_NOW.string,
                             onSecondary = component::onDismiss,
                             primaryEnabled = phase.text.isNotBlank() && !phase.isSending,
                             secondaryEnabled = !phase.isSending,
