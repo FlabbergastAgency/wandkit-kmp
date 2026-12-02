@@ -6,10 +6,12 @@ import com.flabbergast.wandkit.core.accessgate.WandKitAccessPass
 import com.flabbergast.wandkit.core.config.WandKitAccessGateOptions
 import com.flabbergast.wandkit.core.data.accessgate.AccessGateStore
 import com.flabbergast.wandkit.core.domain.infrastructure.logger.Logger
+import com.flabbergast.wandkit.core.domain.referrals.ReferralDetection
 import com.flabbergast.wandkit.core.testutil.NoOpLogger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -102,6 +104,8 @@ class AccessGateControllerTest {
     private val clock = TestClock()
     private val callbacks = mutableListOf<WandKitAccessGateState>()
     private val options = WandKitAccessGateOptions(onStateChange = { callbacks += it })
+    private val detections = MutableStateFlow<ReferralDetection?>(null)
+    private var clearedDetections = 0
 
     /**
      * An unconfined dispatcher on the test's scheduler: controller work runs
@@ -123,6 +127,19 @@ class AccessGateControllerTest {
         misconfigurationLogger = misconfigurationLogger,
         dispatcher = UnconfinedTestDispatcher(testScheduler),
         clock = clock,
+        detections = detections,
+        clearDetection = {
+            clearedDetections++
+            detections.value = null
+        },
+    )
+
+    private fun detection(inviterName: String? = "Ana") = ReferralDetection(
+        referralId = "ref-1",
+        code = "ANA-1234",
+        campaign = "invite",
+        inviterId = "user-1",
+        properties = listOfNotNull(inviterName?.let { "inviter_name" to it }).toMap(),
     )
 
     private fun blocked(reason: WandKitAccessGateBlockReason) = WandKitAccessGateState.Blocked(reason)
@@ -460,6 +477,132 @@ class AccessGateControllerTest {
         assertFalse(controller.screen.value.isSubmitting)
         assertEquals(listOf<WandKitAccessGateState>(WandKitAccessGateState.Passed(expected)), callbacks)
         assertEquals(listOf("dismiss"), presenter.calls)
+    }
+
+    @Test
+    fun claim_referral_clearsTheStoredDetection() = runTest {
+        val controller = blockedController()
+        detections.value = detection()
+        repository.onClaim = { Result.success(AccessGateClaim(code = "ANA-1234", claimCount = 1, kind = "referral")) }
+
+        controller.submitCode("ANA-1234")
+
+        assertEquals(1, clearedDetections)
+        assertNull(controller.screen.value.prefillCode)
+    }
+
+    @Test
+    fun claim_accessCode_keepsTheStoredDetection() = runTest {
+        val controller = blockedController()
+        detections.value = detection()
+        repository.onClaim = { Result.success(AccessGateClaim(code = "K7QM-2XFT", claimCount = 1, kind = "access_code")) }
+
+        controller.submitCode("K7QM-2XFT")
+
+        assertEquals(0, clearedDetections)
+    }
+
+    @Test
+    fun claim_storesTheCodeFromTheResponse_notTheTypedOne() = runTest {
+        val controller = blockedController()
+        repository.onClaim = { Result.success(AccessGateClaim(code = "OTHER999", claimCount = 1, kind = "referral")) }
+
+        controller.submitCode("ANA1234")
+
+        assertEquals("OTHER999", store.pass?.code)
+    }
+
+    @Test
+    fun invitedTitle_thatThrows_fallsBackToTheUsualTitle_andKeepsPrefilling() = runTest {
+        val controller = controller()
+        store.lastKnownEnabled = true
+        controller.start(WandKitAccessGateOptions(invitedTitle = { error("boom") }))
+
+        detections.value = detection()
+
+        assertNull(controller.screen.value.invitedTitle)
+        assertEquals("ANA-1234", controller.screen.value.prefillCode)
+    }
+
+    @Test
+    fun restartWithoutTheOption_dropsTheStaleInvitedTitle() = runTest {
+        val controller = controller()
+        store.lastKnownEnabled = true
+        controller.start(WandKitAccessGateOptions(invitedTitle = { "Invite from $it" }))
+        detections.value = detection()
+
+        controller.start(options)
+
+        assertEquals("ANA-1234", controller.screen.value.prefillCode)
+        assertNull(controller.screen.value.invitedTitle)
+    }
+
+    @Test
+    fun claim_noInvitesLeft_showsTheServerMessage() = runTest {
+        assertClaimShowsError(
+            AccessGateApiException(409, ERROR_CODE_NO_INVITES_LEFT, "This invite has no uses left."),
+            "This invite has no uses left.",
+        )
+    }
+
+    @Test
+    fun claim_noInvitesLeft_withoutAServerMessage_showsTheDefault() = runTest {
+        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_NO_INVITES_LEFT), AccessGateStrings.ERROR_NO_INVITES_LEFT)
+    }
+
+    @Test
+    fun claim_campaignEnded_showsTheServerMessage() = runTest {
+        assertClaimShowsError(
+            AccessGateApiException(409, ERROR_CODE_CAMPAIGN_ENDED, "This invite has expired."),
+            "This invite has expired.",
+        )
+    }
+
+    @Test
+    fun claim_campaignEnded_withoutAServerMessage_showsTheDefault() = runTest {
+        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_CAMPAIGN_ENDED), AccessGateStrings.ERROR_REFERRAL_UNAVAILABLE)
+    }
+
+    @Test
+    fun claim_referralUnavailable_showsTheServerMessage() = runTest {
+        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_REFERRAL_UNAVAILABLE, "Paused."), "Paused.")
+    }
+
+    @Test
+    fun detection_arrivingAfterTheGateIsUp_prefillsAndBrandsIt() = runTest {
+        val controller = controller()
+        store.lastKnownEnabled = true
+        controller.start(WandKitAccessGateOptions(invitedTitle = { "Invite from $it" }))
+        assertNull(controller.screen.value.prefillCode)
+
+        detections.value = detection()
+
+        assertEquals("ANA-1234", controller.screen.value.prefillCode)
+        assertEquals("Invite from Ana", controller.screen.value.invitedTitle)
+    }
+
+    @Test
+    fun detection_withoutTheOption_prefillsButKeepsTheUsualTitle() = runTest {
+        val controller = controller()
+        store.lastKnownEnabled = true
+        controller.start(options)
+
+        detections.value = detection()
+
+        assertEquals("ANA-1234", controller.screen.value.prefillCode)
+        assertNull(controller.screen.value.invitedTitle)
+    }
+
+    @Test
+    fun detection_withoutAnInviterName_keepsTheUsualTitle() = runTest {
+        val controller = controller()
+        store.lastKnownEnabled = true
+        controller.start(WandKitAccessGateOptions(invitedTitle = { "Invite from $it" }))
+
+        detections.value = detection(inviterName = null)
+
+        assertEquals("ANA-1234", controller.screen.value.prefillCode)
+        assertNull(controller.screen.value.invitedTitle)
     }
 
     @Test

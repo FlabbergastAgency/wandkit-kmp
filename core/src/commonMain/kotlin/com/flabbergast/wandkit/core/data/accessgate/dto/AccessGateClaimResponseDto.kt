@@ -14,4 +14,7 @@ internal data class AccessGateClaimResponseDto(
     val claimCount: Int,
     @SerialName("expires_at")
     val expiresAt: String? = null,
+    /** `access_code` or `referral`; absent from servers that predate referral claims. */
+    @SerialName("kind")
+    val kind: String? = null,
 )

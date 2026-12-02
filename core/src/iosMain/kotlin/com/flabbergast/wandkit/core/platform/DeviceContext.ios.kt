@@ -10,6 +10,8 @@ internal actual fun readDeviceContext(platformContext: PlatformContext?): Device
     osVersion = UIDevice.currentDevice.systemVersion,
     appVersion = NSBundle.mainBundle.infoDictionary?.get("CFBundleShortVersionString") as? String,
     deviceModel = UIDevice.currentDevice.model,
-    locale = NSLocale.currentLocale.localeIdentifier,
+    locale = readDeviceLocale(),
     appIdentifier = NSBundle.mainBundle.bundleIdentifier?.takeIf { it.isNotBlank() },
 )
+
+internal actual fun readDeviceLocale(): String? = NSLocale.currentLocale.localeIdentifier

@@ -15,6 +15,8 @@ internal object AccessGateStrings {
     const val ERROR_EXPIRED = "That code has expired."
     const val ERROR_REVOKED = "That code is no longer valid."
     const val ERROR_ALREADY_USED = "This code has already been used."
+    const val ERROR_NO_INVITES_LEFT = "This invite has no uses left. Ask your friend for a new one."
+    const val ERROR_REFERRAL_UNAVAILABLE = "This invite is no longer available."
     const val ERROR_RATE_LIMITED = "Too many attempts. Try again in a minute."
     const val ERROR_GENERIC = "Something went wrong. Please try again."
 }

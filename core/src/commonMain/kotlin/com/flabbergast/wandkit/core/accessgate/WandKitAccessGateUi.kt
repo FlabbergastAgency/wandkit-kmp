@@ -25,6 +25,8 @@ public data class WandKitAccessGateViewState(
     /** Inline error above the code field. */
     val errorMessage: String?,
     val isSubmitting: Boolean,
+    /** A detected referral's code to prefill an untouched code field with; `null` when there is none. */
+    val prefillCode: String? = null,
 ) {
     public enum class Phase {
         /** Nothing to block: the gate screen should close (or never open). */
@@ -104,13 +106,14 @@ internal fun accessGateViewState(
     }
     return WandKitAccessGateViewState(
         phase = phase,
-        title = screen.serverTitle ?: AccessGateStrings.TITLE,
+        title = screen.invitedTitle ?: screen.serverTitle ?: AccessGateStrings.TITLE,
         message = screen.serverMessage ?: AccessGateStrings.MESSAGE,
-        helpUrl = screen.helpUrl,
+        helpUrl = screen.helpUrl.takeIf { screen.invitedTitle == null },
         // A claim failure wins; before any attempt, a cached code that went
         // bad explains why the gate is up at all.
         errorMessage = screen.claimErrorMessage
             ?: (state as? WandKitAccessGateState.Blocked)?.reason?.cachedPassInlineMessage,
         isSubmitting = screen.isSubmitting,
+        prefillCode = screen.prefillCode,
     )
 }

@@ -20,3 +20,5 @@ internal data class DeviceContext(
  * layout state, so there is no need to hop to the main thread.
  */
 internal expect fun readDeviceContext(platformContext: PlatformContext?): DeviceContext
+
+internal expect fun readDeviceLocale(): String?

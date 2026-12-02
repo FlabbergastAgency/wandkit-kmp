@@ -40,6 +40,7 @@ import com.flabbergast.wandkit.core.platform.createKeyValueStore
 import com.flabbergast.wandkit.core.platform.createReentrantLock
 import com.flabbergast.wandkit.core.platform.withLock
 import com.flabbergast.wandkit.core.platform.readDeviceContext
+import com.flabbergast.wandkit.core.platform.readDeviceLocale
 import com.flabbergast.wandkit.core.data.posts.dto.SdkPostsSessionDeviceDto
 import com.flabbergast.wandkit.core.replay.SessionReplayRecorder
 import kotlin.concurrent.Volatile
@@ -234,7 +235,11 @@ internal class WandKitSdkContainer private constructor(
 
     internal val httpClient: WandKitHttpClient by lazy { createHttpClient(
         json = json,
-        commonInterceptor = createCommonInterceptor(config.apiKey, appConfiguration.baseUrl),
+        commonInterceptor = createCommonInterceptor(
+            apiKey = config.apiKey,
+            baseUrl = appConfiguration.baseUrl,
+            locale = ::readDeviceLocale,
+        ),
         appLogger = logger,
     ) }
 
@@ -312,6 +317,8 @@ internal class WandKitSdkContainer private constructor(
             logger = logger,
             misconfigurationLogger = accessGateMisconfigurationLogger,
             dispatcher = Dispatchers.Main.immediate,
+            detections = referralDetectionStore.detectionUpdates,
+            clearDetection = referralDetectionStore::clearDetection,
         )
     }
 

@@ -28,4 +28,11 @@ public data class WandKitAccessGateOptions(
      * [WandKitAccessGateState.Passed].
      */
     val onStateChange: ((WandKitAccessGateState) -> Unit)? = null,
+    /**
+     * The gate title for an install that arrived through a friend's invite
+     * link, given the inviter's first name (the referral's `inviter_name`
+     * property). Without it, or without a name, the gate keeps its usual
+     * title. When used, the help link is hidden: the invite is the way in.
+     */
+    val invitedTitle: ((String) -> String)? = null,
 )

@@ -79,7 +79,13 @@ public class WandKitAccessGateActivity : ComponentActivity() {
             val state by WandKitAccessGateUi.viewState.collectAsState(initial = WandKitAccessGateUi.currentViewState)
             // Survives rotation, dark mode and font scale changes, and the
             // offline detour after a failed claim.
-            var code by rememberSaveable { mutableStateOf("") }
+            var code by rememberSaveable { mutableStateOf(state.prefillCode.orEmpty()) }
+            var isCodeEdited by rememberSaveable { mutableStateOf(false) }
+
+            // A referral detected after the gate is up lands here too.
+            LaunchedEffect(state.prefillCode) {
+                code = prefilledCode(code, isCodeEdited, state.prefillCode)
+            }
 
             LaunchedEffect(state.phase) {
                 if (state.phase == WandKitAccessGateViewState.Phase.Hidden) {
@@ -91,7 +97,10 @@ public class WandKitAccessGateActivity : ComponentActivity() {
                 AccessGateView(
                     state = state,
                     code = code,
-                    onCodeChange = { code = it },
+                    onCodeChange = {
+                        code = it
+                        isCodeEdited = true
+                    },
                     onSubmit = { WandKitAccessGateUi.submitCode(code) },
                     onRetry = WandKitAccessGateUi::retry,
                     onOpenHelp = ::openHelpUrl,
