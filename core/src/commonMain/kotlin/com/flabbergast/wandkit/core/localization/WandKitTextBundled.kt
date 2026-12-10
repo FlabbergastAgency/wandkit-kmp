@@ -6,7 +6,7 @@ package com.flabbergast.wandkit.core.localization
  * Context. `WandKitTextTest` fails when the two differ.
  */
 internal fun bundledString(text: WandKitText, languageTag: String): String =
-    when (languageTag.substringBefore('-').lowercase()) {
+    when (WandKitLanguage.supported(languageTag)) {
         "hr" -> croatian(text)
         else -> english(text)
     }

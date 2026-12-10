@@ -10,8 +10,18 @@ internal object WandKitLanguage {
             field = value?.takeIf { it.isNotBlank() }?.replace('_', '-')
         }
 
-    /** The app's language as a BCP 47 tag, for the feedback web app and `Accept-Language`. */
-    fun current(): String = override ?: platformLanguage()
+    /**
+     * The language the screens render, always one of [supported]: the one tag
+     * for the strings, `Accept-Language`, `X-WandKit-Language` and the feedback
+     * web app, so server texts never differ from the screens.
+     */
+    fun current(): String = renderedLanguage(override)
+
+    fun supported(languageTag: String): String? =
+        languageTag.substringBefore('-').lowercase().takeIf { it in supported }
+
+    private val supported = setOf("en", "hr")
 }
 
-internal expect fun platformLanguage(): String
+/** [requested] (or the phone's or app's language when null) as the supported language that is rendered for it. */
+internal expect fun renderedLanguage(requested: String?): String

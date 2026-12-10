@@ -32,10 +32,11 @@ internal actual fun platformString(text: WandKitText): String {
     return AndroidLocalization.resources(context, WandKitLanguage.current()).getString(text.resId)
 }
 
-// The language WandKit's resources resolve to for the phone or per-app
-// locale, so an app whose localeFilters drop Croatian gets English everywhere.
-internal actual fun platformLanguage(): String {
-    val phoneLanguage = Locale.getDefault().toLanguageTag()
-    val context = AndroidLocalization.context ?: return phoneLanguage
-    return AndroidLocalization.resources(context, phoneLanguage).getString(R.string.wandkit_language)
+// The language WandKit's resources resolve to for the host's language or the
+// phone or per-app locale, so an app whose localeFilters drop Croatian gets
+// English everywhere.
+internal actual fun renderedLanguage(requested: String?): String {
+    val tag = requested ?: Locale.getDefault().toLanguageTag()
+    val context = AndroidLocalization.context ?: return WandKitLanguage.supported(tag) ?: "en"
+    return AndroidLocalization.resources(context, tag).getString(R.string.wandkit_language)
 }
