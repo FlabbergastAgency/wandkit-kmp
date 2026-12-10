@@ -633,7 +633,7 @@ accessGate = WandKitAccessGateOptions(
 
 - **Title.** `invitedTitle` is called with the detected referral's `inviter_name` property and its result replaces the gate title. The code field stays; the "Need a code?" link is hidden. Without `invitedTitle`, or when the referral has no `inviter_name`, the gate keeps its usual title and link.
 - **Prefill.** The detected referral's code is put in the code field, with or without `invitedTitle`, also when detection finishes after the gate is already up. It only fills an empty field the user has not typed in. Claiming a referral code clears `WandKit.detectedReferral`.
-- **Errors.** The two referral rows in the table above show the server's message, which follows the device language (the SDK sends `Accept-Language`), and fall back to the English text when the server sends none.
+- **Errors.** The two referral rows in the table above show the server's message, which follows the SDK's language, and fall back to the SDK's own text when the server sends none.
 
 ### Reading the pass
 
