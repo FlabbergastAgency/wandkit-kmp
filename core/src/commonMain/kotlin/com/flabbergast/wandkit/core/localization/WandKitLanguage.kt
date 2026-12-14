@@ -11,16 +11,16 @@ internal object WandKitLanguage {
         }
 
     /**
-     * The language the screens render, always one of [supported]: the one tag
+     * The language the screens render, always one of [languages]: the one tag
      * for the strings, `Accept-Language`, `X-WandKit-Language` and the feedback
      * web app, so server texts never differ from the screens.
      */
     fun current(): String = renderedLanguage(override)
 
-    fun supported(languageTag: String): String? =
-        languageTag.substringBefore('-').lowercase().takeIf { it in supported }
+    private val languages = setOf("en", "hr")
 
-    private val supported = setOf("en", "hr")
+    fun supported(languageTag: String): String? =
+        languageTag.substringBefore('-').lowercase().takeIf { it in languages }
 }
 
 /** [requested] (or the phone's or app's language when null) as the supported language that is rendered for it. */

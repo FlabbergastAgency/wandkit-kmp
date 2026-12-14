@@ -1,12 +1,13 @@
 package com.flabbergast.wandkit.core.data.networking
 
+import com.flabbergast.wandkit.core.localization.WandKitLanguage
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.headers
-import com.flabbergast.wandkit.core.localization.WandKitLanguage
 import io.ktor.http.HttpHeaders
 import io.ktor.http.Url
 
 private const val API_KEY_HEADER = "X-API-Key"
+private const val LANGUAGE_HEADER = "X-WandKit-Language"
 
 /**
  * Appends the project API key and the SDK's language - but only to requests
@@ -27,7 +28,7 @@ internal class CommonInterceptor(
             append(HttpHeaders.AcceptLanguage, language)
             // Only WandKit sends this one, so the backend can store it for the
             // pushes it writes; a bare Accept-Language may be the phone's.
-            append("X-WandKit-Language", language)
+            append(LANGUAGE_HEADER, language)
         }
     }
 }

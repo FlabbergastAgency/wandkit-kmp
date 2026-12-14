@@ -95,6 +95,8 @@ WandKit.setLocale("en")
 
 On Android, "the app's language" is the language WandKit's resources resolve to, so it is the phone's language unless the app limits it: an app that doesn't ship Croatian should set `androidResources.localeFilters` or pass `locale = "en"`, or a Croatian phone gets Croatian WandKit screens. On iOS it is the language iOS picks for the app's own bundle, so an app without Croatian keeps WandKit in its own language. A language WandKit doesn't ship yet falls back to English.
 
+An app with its own language picker that ships as an App Bundle should turn off language splits (`bundle { language { enableSplit = false } }`); otherwise Play installs only the phone's language, and `locale = "hr"` on a non-Croatian phone shows English.
+
 Text you write in the dashboard (gate title and message, surveys, forms) is shown as you wrote it.
 
 ## Identify A User
