@@ -8,6 +8,7 @@ import com.flabbergast.wandkit.core.config.WandKitAccessGateOptions
 import com.flabbergast.wandkit.core.data.accessgate.AccessGateStore
 import com.flabbergast.wandkit.core.domain.infrastructure.logger.Logger
 import com.flabbergast.wandkit.core.domain.referrals.ReferralDetection
+import com.flabbergast.wandkit.core.localization.WandKitText
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -42,8 +43,10 @@ internal interface AccessGatePresenter {
 internal data class AccessGateScreenState(
     /** A claim is in flight - the submit button's loading state. */
     val isSubmitting: Boolean = false,
-    /** The last claim's inline error; cleared on every new attempt. */
-    val claimErrorMessage: String? = null,
+    /** The last claim's inline error; cleared on every new attempt. Resolved when shown, so it follows a language change. */
+    val claimError: WandKitText? = null,
+    /** The server's own wording for [claimError], shown instead of it when present. */
+    val claimServerMessage: String? = null,
     /** Dashboard copy from the last status response; `null` uses the SDK default. */
     val serverTitle: String? = null,
     val serverMessage: String? = null,
@@ -53,7 +56,9 @@ internal data class AccessGateScreenState(
     val invitedTitle: String? = null,
     /** The detected referral's code, for the screen to prefill an untouched code field. */
     val prefillCode: String? = null,
-)
+) {
+    val claimErrorMessage: String? get() = claimServerMessage ?: claimError?.string
+}
 
 internal val ACCESS_GATE_STATUS_TIMEOUT: Duration = 10.seconds
 internal val ACCESS_GATE_CLAIM_TIMEOUT: Duration = 15.seconds
@@ -137,7 +142,7 @@ internal class AccessGateController(
      */
     fun start(options: WandKitAccessGateOptions?) {
         cancelWork()
-        _screen.update { it.copy(isSubmitting = false, claimErrorMessage = null, invitedTitle = null, prefillCode = null) }
+        _screen.update { it.copy(isSubmitting = false, claimError = null, claimServerMessage = null, invitedTitle = null, prefillCode = null) }
 
         if (options == null) {
             onStateChange = null
@@ -177,7 +182,7 @@ internal class AccessGateController(
      */
     fun retry() = confined {
         if (!isConfigured || _state.value !is WandKitAccessGateState.Blocked) return@confined
-        _screen.update { it.copy(claimErrorMessage = null) }
+        _screen.update { it.copy(claimError = null, claimServerMessage = null) }
         runLaunchSequence()
     }
 
@@ -190,7 +195,7 @@ internal class AccessGateController(
         if (!isConfigured) return@confined
         cancelWork()
         store.pass = null
-        _screen.update { it.copy(isSubmitting = false, claimErrorMessage = null) }
+        _screen.update { it.copy(isSubmitting = false, claimError = null, claimServerMessage = null) }
         runLaunchSequence()
     }
 
@@ -200,7 +205,7 @@ internal class AccessGateController(
         val code = rawCode.trim()
         if (code.isEmpty() || _screen.value.isSubmitting) return@confined
 
-        _screen.update { it.copy(isSubmitting = true, claimErrorMessage = null) }
+        _screen.update { it.copy(isSubmitting = true, claimError = null, claimServerMessage = null) }
         claimJob?.cancel()
         claimJob = scope.launch { claim(code) }
     }
@@ -421,21 +426,27 @@ internal class AccessGateController(
             return
         }
 
-        val message = when {
-            error.errorCode == ERROR_CODE_NOT_FOUND -> AccessGateStrings.ERROR_NOT_FOUND
-            error.errorCode == ERROR_CODE_EXPIRED -> AccessGateStrings.ERROR_EXPIRED
-            error.errorCode == ERROR_CODE_REVOKED -> AccessGateStrings.ERROR_REVOKED
-            error.errorCode == ERROR_CODE_NO_INVITES_LEFT -> error.serverMessage ?: AccessGateStrings.ERROR_NO_INVITES_LEFT
-            error.errorCode == ERROR_CODE_CAMPAIGN_ENDED || error.errorCode == ERROR_CODE_REFERRAL_UNAVAILABLE ->
-                error.serverMessage ?: AccessGateStrings.ERROR_REFERRAL_UNAVAILABLE
-            error.errorCode == ERROR_CODE_ALREADY_USED -> AccessGateStrings.ERROR_ALREADY_USED
-            error.statusCode == 429 -> AccessGateStrings.ERROR_RATE_LIMITED
+        var serverMessage: String? = null
+        val claimError = when {
+            error.errorCode == ERROR_CODE_NOT_FOUND -> WandKitText.ACCESS_GATE_ERROR_NOT_FOUND
+            error.errorCode == ERROR_CODE_EXPIRED -> WandKitText.ACCESS_GATE_ERROR_EXPIRED
+            error.errorCode == ERROR_CODE_REVOKED -> WandKitText.ACCESS_GATE_ERROR_REVOKED
+            error.errorCode == ERROR_CODE_NO_INVITES_LEFT -> {
+                serverMessage = error.serverMessage
+                WandKitText.ACCESS_GATE_ERROR_NO_INVITES_LEFT
+            }
+            error.errorCode == ERROR_CODE_CAMPAIGN_ENDED || error.errorCode == ERROR_CODE_REFERRAL_UNAVAILABLE -> {
+                serverMessage = error.serverMessage
+                WandKitText.ACCESS_GATE_ERROR_REFERRAL_UNAVAILABLE
+            }
+            error.errorCode == ERROR_CODE_ALREADY_USED -> WandKitText.ACCESS_GATE_ERROR_ALREADY_USED
+            error.statusCode == 429 -> WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED
             else -> {
                 logger.error(LOGGER_TAG, "Claim failed (HTTP ${error.statusCode}, ${error.errorCode ?: "no error code"})")
-                AccessGateStrings.ERROR_GENERIC
+                WandKitText.ACCESS_GATE_ERROR_GENERIC
             }
         }
-        _screen.update { it.copy(claimErrorMessage = message) }
+        _screen.update { it.copy(claimError = claimError, claimServerMessage = serverMessage) }
     }
 
     // State

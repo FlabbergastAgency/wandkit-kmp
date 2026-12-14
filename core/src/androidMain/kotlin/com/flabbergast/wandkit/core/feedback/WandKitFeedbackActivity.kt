@@ -39,6 +39,8 @@ import androidx.webkit.WebViewFeature
 import com.flabbergast.wandkit.core.config.WandKitColorSchemePreference
 import com.flabbergast.wandkit.core.di.WandKitSdkContainer
 import com.flabbergast.wandkit.core.domain.posts.PostsSession
+import com.flabbergast.wandkit.core.localization.WandKitLanguage
+import com.flabbergast.wandkit.core.localization.WandKitText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,7 +50,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import java.util.Locale
 import kotlin.math.max
 
 private const val TAG = "[WandKitFeedbackActivity]"
@@ -246,19 +247,19 @@ public class WandKitFeedbackActivity : ComponentActivity() {
     private fun buildErrorView(): LinearLayout {
         val density = resources.displayMetrics.density
         val titleView = TextView(this).apply {
-            text = "Couldn't load"
+            text = WandKitText.FEEDBACK_LOAD_FAILED_TITLE.string
             setTypeface(typeface, Typeface.BOLD)
             textSize = 18f
             gravity = Gravity.CENTER
         }
         val messageView = TextView(this).apply {
-            text = "Check your connection and try again."
+            text = WandKitText.FEEDBACK_LOAD_FAILED_MESSAGE.string
             textSize = 14f
             gravity = Gravity.CENTER
             setPadding(0, (8 * density).toInt(), 0, 0)
         }
         val retryButton = Button(this).apply {
-            text = "Retry"
+            text = WandKitText.FEEDBACK_LOAD_FAILED_RETRY.string
             setOnClickListener { reload() }
         }
 
@@ -391,7 +392,7 @@ public class WandKitFeedbackActivity : ComponentActivity() {
             theme = container.config.feedbackTheme,
             isDark = isDark,
             safeAreaInsets = currentSafeAreaInsets,
-            locale = Locale.getDefault().toLanguageTag(),
+            locale = WandKitLanguage.current(),
             platform = FeedbackBootstrap.PLATFORM_ANDROID,
             prefill = prefill,
         ).toJavaScript(container.json)

@@ -78,6 +78,27 @@ WandKit.configure(
 )
 ```
 
+## Languages
+
+WandKit's own screens (invite gate, "Report a problem?" card, survey buttons, error states) ship in English and Croatian, and follow the app's language. If your app has its own language picker, pass the language:
+
+```kotlin
+WandKitConfig(
+    apiKey = "your_api_key",
+    isDebugLoggingEnabled = false,
+    locale = "hr",
+)
+
+// Later, if the app changes language without restarting its activities
+WandKit.setLocale("en")
+```
+
+On Android, "the app's language" is the language WandKit's resources resolve to, so it is the phone's language unless the app limits it: an app that doesn't ship Croatian should set `androidResources.localeFilters` or pass `locale = "en"`, or a Croatian phone gets Croatian WandKit screens. On iOS it is the language iOS picks for the app's own bundle, so an app without Croatian keeps WandKit in its own language. A language WandKit doesn't ship yet falls back to English.
+
+An app with its own language picker that ships as an App Bundle should turn off language splits (`bundle { language { enableSplit = false } }`); otherwise Play installs only the phone's language, and `locale = "hr"` on a non-Croatian phone shows English.
+
+Text you write in the dashboard (gate title and message, surveys, forms) is shown as you wrote it.
+
 ## Identify A User
 
 When the user signs in, identify them - and again on every launch while they are signed in, since the SDK keeps the user id in memory only:
@@ -614,7 +635,7 @@ accessGate = WandKitAccessGateOptions(
 
 - **Title.** `invitedTitle` is called with the detected referral's `inviter_name` property and its result replaces the gate title. The code field stays; the "Need a code?" link is hidden. Without `invitedTitle`, or when the referral has no `inviter_name`, the gate keeps its usual title and link.
 - **Prefill.** The detected referral's code is put in the code field, with or without `invitedTitle`, also when detection finishes after the gate is already up. It only fills an empty field the user has not typed in. Claiming a referral code clears `WandKit.detectedReferral`.
-- **Errors.** The two referral rows in the table above show the server's message, which follows the device language (the SDK sends `Accept-Language`), and fall back to the English text when the server sends none.
+- **Errors.** The two referral rows in the table above show the server's message, which follows the SDK's language, and fall back to the SDK's own text when the server sends none.
 
 ### Reading the pass
 

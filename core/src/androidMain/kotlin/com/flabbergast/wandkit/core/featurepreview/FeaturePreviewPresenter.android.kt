@@ -6,16 +6,17 @@ import com.flabbergast.wandkit.core.domain.featurepreview.FeaturePreviewCopy
 import com.flabbergast.wandkit.core.domain.featurepreview.FeaturePreviewPrompt
 import com.flabbergast.wandkit.core.domain.featurepreview.FeaturePreviewResolution
 import com.flabbergast.wandkit.core.domain.featurepreview.statusForEvent
+import com.flabbergast.wandkit.core.localization.WandKitText
 import kotlin.time.Clock
 
 private const val EVENT_OPENED = "feature_preview_opened"
 private const val LOGGER_TAG = "[FeaturePreviewPresenter]"
 
 /** Fixed copy for [FeaturePreviewResolution.Generic] - there is no dashboard-managed copy to show, so it isn't fetched. */
-private val GENERIC_PREVIEW_COPY = FeaturePreviewCopy(
-    title = "This feature is coming soon",
-    message = "We're still working on it. Check back in a future update.",
-    primaryLabel = "Close",
+private fun genericPreviewCopy(): FeaturePreviewCopy = FeaturePreviewCopy(
+    title = WandKitText.FEATURE_PREVIEW_GENERIC_TITLE.string,
+    message = WandKitText.FEATURE_PREVIEW_GENERIC_MESSAGE.string,
+    primaryLabel = WandKitText.CLOSE.string,
     secondaryLabel = "",
 )
 
@@ -74,7 +75,7 @@ private fun FeaturePreviewResolution.toPrompt(requestedPostId: String): FeatureP
 
     FeaturePreviewResolution.Generic -> FeaturePreviewPrompt(
         postId = requestedPostId,
-        previewCopy = GENERIC_PREVIEW_COPY,
+        previewCopy = genericPreviewCopy(),
         state = FeaturePreviewPrompt.State.Generic,
     )
 }

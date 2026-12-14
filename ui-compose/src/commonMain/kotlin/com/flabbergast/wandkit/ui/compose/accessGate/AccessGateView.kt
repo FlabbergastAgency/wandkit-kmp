@@ -91,6 +91,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.flabbergast.wandkit.core.InternalWandKitApi
 import com.flabbergast.wandkit.core.accessgate.WandKitAccessGateViewState
+import com.flabbergast.wandkit.core.localization.WandKitText
 import com.flabbergast.wandkit.ui.compose.WandKitColors
 import com.flabbergast.wandkit.ui.compose.WandKitThemeDefaults
 import com.flabbergast.wandkit.ui.compose.WandKitThemeProvider
@@ -104,20 +105,6 @@ internal object AccessGateTestTags {
     const val RETRY_BUTTON = "wandkit.accessGate.retryButton"
     const val HELP_BUTTON = "wandkit.accessGate.helpButton"
     const val PROGRESS = "wandkit.accessGate.progress"
-}
-
-/**
- * The screen's own labels; title, message and errors come with the view
- * state. The offline screen has fixed copy - the server title is about
- * the invite, not the connection.
- */
-private object AccessGateLabels {
-    const val PLACEHOLDER = "Invite code"
-    const val BUTTON = "Continue"
-    const val HELP = "Need a code?"
-    const val OFFLINE_TITLE = "You're offline"
-    const val OFFLINE_MESSAGE = "Connect to the internet and try again."
-    const val RETRY = "Try again"
 }
 
 private val ContentMaxWidth = 420.dp
@@ -344,6 +331,7 @@ private fun CheckingContent(palette: AccessGatePalette) {
     }
 }
 
+@OptIn(InternalWandKitApi::class)
 @Composable
 private fun OfflineContent(
     palette: AccessGatePalette,
@@ -353,14 +341,14 @@ private fun OfflineContent(
         top = {
             GateHeader(
                 icon = AccessGateIcons.WifiOff,
-                title = AccessGateLabels.OFFLINE_TITLE,
-                message = AccessGateLabels.OFFLINE_MESSAGE,
+                title = WandKitText.ACCESS_GATE_OFFLINE_TITLE.string,
+                message = WandKitText.ACCESS_GATE_OFFLINE_MESSAGE.string,
                 palette = palette,
             )
         },
         actions = {
             GatePrimaryButton(
-                text = AccessGateLabels.RETRY,
+                text = WandKitText.RETRY.string,
                 onClick = onRetry,
                 palette = palette,
                 modifier = Modifier.testTag(AccessGateTestTags.RETRY_BUTTON),
@@ -401,7 +389,7 @@ private fun CodeEntryContent(
         },
         actions = {
             GatePrimaryButton(
-                text = AccessGateLabels.BUTTON,
+                text = WandKitText.CONTINUE_BUTTON.string,
                 onClick = onSubmit,
                 palette = palette,
                 enabled = code.isNotBlank(),
@@ -419,7 +407,7 @@ private fun CodeEntryContent(
                         .testTag(AccessGateTestTags.HELP_BUTTON),
                 ) {
                     Text(
-                        text = AccessGateLabels.HELP,
+                        text = WandKitText.ACCESS_GATE_HELP_LINK.string,
                         style = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
                         color = palette.accentForeground,
                     )
@@ -469,6 +457,7 @@ private fun GateHeader(
     )
 }
 
+@OptIn(InternalWandKitApi::class)
 @Composable
 private fun AccessGateCodeField(
     value: String,
@@ -532,7 +521,7 @@ private fun AccessGateCodeField(
                 placeholder = if (value.isEmpty()) {
                     {
                         Text(
-                            text = AccessGateLabels.PLACEHOLDER,
+                            text = WandKitText.ACCESS_GATE_PLACEHOLDER.string,
                             style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
                             color = palette.placeholder,
                         )

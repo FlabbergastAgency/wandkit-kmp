@@ -34,8 +34,10 @@ import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.Cancellation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.Value
+import com.flabbergast.wandkit.core.InternalWandKitApi
 import com.flabbergast.wandkit.core.components.screenshotPrompt.ScreenshotPromptComponent
 import com.flabbergast.wandkit.core.feedback.WandKitComposerAttachment
+import com.flabbergast.wandkit.core.localization.WandKitText
 import com.flabbergast.wandkit.ui.compose.WandKitColors
 import com.flabbergast.wandkit.ui.compose.WandKitThemeDefaults
 import com.flabbergast.wandkit.ui.compose.WandKitThemeProvider
@@ -51,6 +53,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 /** iOS system red - there's no dedicated error token in [WandKitColors] yet. */
 private val ScreenshotReportErrorColor = Color(0xFFFF3B30)
 
+@OptIn(InternalWandKitApi::class)
 @Composable
 internal fun ScreenshotPromptView(
     component: ScreenshotPromptComponent,
@@ -101,7 +104,7 @@ internal fun ScreenshotPromptView(
                                 image?.let {
                                     Image(
                                         bitmap = it,
-                                        contentDescription = "Your screenshot",
+                                        contentDescription = WandKitText.SCREENSHOT_PROMPT_THUMBNAIL.string,
                                         contentScale = ContentScale.Fit,
                                         modifier = Modifier
                                             .widthIn(max = 94.dp)
@@ -127,18 +130,18 @@ internal fun ScreenshotPromptView(
                 when (phase) {
                     is ScreenshotPromptComponent.ViewState.Phase.Prompt -> {
                         ScreenshotActions(
-                            primaryLabel = "Continue",
+                            primaryLabel = WandKitText.SCREENSHOT_PROMPT_REPORT.string,
                             onPrimary = component::onReport,
-                            secondaryLabel = "Not now",
+                            secondaryLabel = WandKitText.NOT_NOW.string,
                             onSecondary = component::onDismiss,
                         )
                     }
 
                     is ScreenshotPromptComponent.ViewState.Phase.Composing -> {
                         ScreenshotActions(
-                            primaryLabel = if (phase.error != null) "Try again" else "Send",
+                            primaryLabel = if (phase.error != null) WandKitText.RETRY.string else WandKitText.SCREENSHOT_PROMPT_SEND.string,
                             onPrimary = component::onSend,
-                            secondaryLabel = "Not now",
+                            secondaryLabel = WandKitText.NOT_NOW.string,
                             onSecondary = component::onDismiss,
                             primaryEnabled = phase.text.isNotBlank() && !phase.isSending,
                             secondaryEnabled = !phase.isSending,
@@ -148,7 +151,7 @@ internal fun ScreenshotPromptView(
 
                     is ScreenshotPromptComponent.ViewState.Phase.Sent -> {
                         Text(
-                            text = "Powered by WandKit",
+                            text = WandKitText.POWERED_BY.string,
                             style = WandKitTypography.modalPromoLabel,
                             textAlign = TextAlign.Center,
                             color = WandKitColors.label,
@@ -160,6 +163,7 @@ internal fun ScreenshotPromptView(
     }
 }
 
+@OptIn(InternalWandKitApi::class)
 @Composable
 private fun ScreenshotPromptCardContent() {
     Column(
@@ -170,14 +174,14 @@ private fun ScreenshotPromptCardContent() {
             .padding(horizontal = 20.dp),
     ) {
         Text(
-            text = "Report a problem?",
+            text = WandKitText.SCREENSHOT_PROMPT_TITLE.string,
             style = WandKitTypography.modalTitle,
             textAlign = TextAlign.Center,
             color = WandKitColors.label,
         )
 
         Text(
-            text = "Attach this screenshot to report so we can take a look.",
+            text = WandKitText.SCREENSHOT_PROMPT_MESSAGE.string,
             style = WandKitTypography.modalSubtitle,
             color = WandKitColors.label,
             textAlign = TextAlign.Center,
@@ -185,6 +189,7 @@ private fun ScreenshotPromptCardContent() {
     }
 }
 
+@OptIn(InternalWandKitApi::class)
 @Composable
 private fun ScreenshotComposingContent(
     phase: ScreenshotPromptComponent.ViewState.Phase.Composing,
@@ -199,7 +204,7 @@ private fun ScreenshotComposingContent(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = "Report a problem?",
+            text = WandKitText.SCREENSHOT_PROMPT_TITLE.string,
             style = WandKitTypography.modalTitle,
             textAlign = TextAlign.Center,
             color = WandKitColors.label,
@@ -212,7 +217,7 @@ private fun ScreenshotComposingContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 120.dp),
-            placeholder = "What went wrong?",
+            placeholder = WandKitText.SCREENSHOT_PROMPT_COMPOSE_PLACEHOLDER.string,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             autoFocus = true,
         )
@@ -229,7 +234,7 @@ private fun ScreenshotComposingContent(
 
         if (includesDebugAttachments) {
             Text(
-                text = "Diagnostic logs will be included to help us fix this.",
+                text = WandKitText.SCREENSHOT_PROMPT_DEBUG_DISCLOSURE.string,
                 style = WandKitTypography.bodySmall,
                 color = WandKitColors.secondaryLabel,
                 textAlign = TextAlign.Center,
@@ -248,6 +253,7 @@ private fun ScreenshotComposingContent(
     }
 }
 
+@OptIn(InternalWandKitApi::class)
 @Composable
 private fun ReplayToggleRow(
     checked: Boolean,
@@ -268,7 +274,7 @@ private fun ReplayToggleRow(
             .padding(horizontal = 4.dp),
     ) {
         Text(
-            text = "Include a replay of the last minute",
+            text = WandKitText.SCREENSHOT_PROMPT_INCLUDE_REPLAY.string,
             style = WandKitTypography.bodySmall,
             color = WandKitColors.label,
             modifier = Modifier.weight(1f),
@@ -283,6 +289,7 @@ private fun ReplayToggleRow(
     }
 }
 
+@OptIn(InternalWandKitApi::class)
 @Composable
 private fun ScreenshotSentContent() {
     Column(
@@ -293,14 +300,14 @@ private fun ScreenshotSentContent() {
             .padding(horizontal = 20.dp),
     ) {
         Text(
-            text = "Thanks — we got it",
+            text = WandKitText.SCREENSHOT_PROMPT_SENT_TITLE.string,
             style = WandKitTypography.modalTitle,
             textAlign = TextAlign.Center,
             color = WandKitColors.label,
         )
 
         Text(
-            text = "The team will take a look.",
+            text = WandKitText.SCREENSHOT_PROMPT_SENT_MESSAGE.string,
             style = WandKitTypography.modalSubtitle,
             color = WandKitColors.label,
             textAlign = TextAlign.Center,
@@ -308,6 +315,7 @@ private fun ScreenshotSentContent() {
     }
 }
 
+@OptIn(InternalWandKitApi::class)
 @Composable
 private fun ScreenshotActions(
     primaryLabel: String,
@@ -344,7 +352,7 @@ private fun ScreenshotActions(
         }
 
         Text(
-            text = "Powered by WandKit",
+            text = WandKitText.POWERED_BY.string,
             style = WandKitTypography.modalPromoLabel,
             textAlign = TextAlign.Center,
             color = WandKitColors.label,
