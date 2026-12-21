@@ -626,6 +626,11 @@ class AccessGateControllerTest {
         assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_ALREADY_USED), WandKitText.ACCESS_GATE_ERROR_ALREADY_USED)
     }
 
+    @Test
+    fun claim_replacementSent_showsThatANewCodeWasEmailed() = runTest {
+        assertClaimShowsError(AccessGateApiException(409, ERROR_CODE_REPLACEMENT_SENT), WandKitText.ACCESS_GATE_ERROR_REPLACEMENT_SENT)
+    }
+
     /** An older server, or a 409 this SDK does not know yet, keeps the generic message. */
     @Test
     fun claim_unknownConflict_showsGenericError() = runTest {

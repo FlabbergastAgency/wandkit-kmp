@@ -7,6 +7,7 @@
     <string name="wandkit_access_gate_error_not_found">That code isn\'t valid.</string>
     <string name="wandkit_access_gate_error_rate_limited">Too many attempts. Try again in a minute.</string>
     <string name="wandkit_access_gate_error_referral_unavailable">This invite is no longer available.</string>
+    <string name="wandkit_access_gate_error_replacement_sent">This code was already used. We emailed a new one to the address it came to.</string>
     <string name="wandkit_access_gate_error_revoked">That code is no longer valid.</string>
     <string name="wandkit_access_gate_help_link">Need a code?</string>
     <string name="wandkit_access_gate_message">Enter your invite code to continue.</string>

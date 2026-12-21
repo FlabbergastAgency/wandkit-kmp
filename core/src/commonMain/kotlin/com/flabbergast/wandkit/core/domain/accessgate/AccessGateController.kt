@@ -440,6 +440,7 @@ internal class AccessGateController(
                 WandKitText.ACCESS_GATE_ERROR_REFERRAL_UNAVAILABLE
             }
             error.errorCode == ERROR_CODE_ALREADY_USED -> WandKitText.ACCESS_GATE_ERROR_ALREADY_USED
+            error.errorCode == ERROR_CODE_REPLACEMENT_SENT -> WandKitText.ACCESS_GATE_ERROR_REPLACEMENT_SENT
             error.statusCode == 429 -> WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED
             else -> {
                 logger.error(LOGGER_TAG, "Claim failed (HTTP ${error.statusCode}, ${error.errorCode ?: "no error code"})")

@@ -615,6 +615,7 @@ A code the server rejects keeps the gate up with an inline message above the fie
 | Expired (409 `access_code_expired`) | That code has expired. |
 | Revoked (409 `access_code_revoked`) | That code is no longer valid. |
 | Used up by other installs (409 `access_code_already_used`) | This code has already been used. |
+| Used up, and it came to an email address (409 `access_code_replacement_sent`) | This code was already used. We emailed a new one to the address it came to. |
 | Inviter has no invites left (409 `referral_no_invites_left`) | The server's message, or: This invite has no uses left. Ask your friend for a new one. |
 | Invite campaign ended, paused or not started (409 `referral_campaign_ended`) | The server's message, or: This invite is no longer available. |
 | Rate limited (429) | Too many attempts. Try again in a minute. |
@@ -688,7 +689,7 @@ Coming back to the app with a cached pass silently re-runs the status check, so 
 
 ### Reinstall behaviour
 
-The install and device IDs live in the app's `SharedPreferences`, so they do **not** survive a reinstall or "Clear data". Signing out (`clearUser()`) changes the device id but never the install id, so it does not use up another claim. A reinstalled app asks for the invite code again, and entering the same code counts as a new claim - `pass.claimCount` reflects that extra claim. On a single-use code (every emailed code) that new claim is a new install, so it is rejected with "This code has already been used." - send that person another code from the dashboard. The same goes for a second device.
+The install and device IDs live in the app's `SharedPreferences`, so they do **not** survive a reinstall or "Clear data". Signing out (`clearUser()`) changes the device id but never the install id, so it does not use up another claim. A reinstalled app asks for the invite code again, and entering the same code counts as a new claim - `pass.claimCount` reflects that extra claim. On a single-use code (every emailed code) that new claim is a new install, so it is rejected, and WandKit emails a fresh code to the address the used one came to ("This code was already used. We emailed a new one to the address it came to."). The person enters the new code; an emailed invite moves to it, so no second invite is spent. A used code with no address (a team or multi-use code) is rejected with "This code has already been used." - send that person another code from the dashboard. The same goes for a second device.
 
 ### Rollout checklist
 

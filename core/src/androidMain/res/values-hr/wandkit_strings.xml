@@ -7,6 +7,7 @@
     <string name="wandkit_access_gate_error_not_found">Taj kôd nije valjan.</string>
     <string name="wandkit_access_gate_error_rate_limited">Previše pokušaja. Pokušaj ponovno za minutu.</string>
     <string name="wandkit_access_gate_error_referral_unavailable">Ova pozivnica više nije dostupna.</string>
+    <string name="wandkit_access_gate_error_replacement_sent">Ovaj kôd je već iskorišten. Novi smo poslali na adresu e-pošte na koju je stigao.</string>
     <string name="wandkit_access_gate_error_revoked">Taj kôd više nije valjan.</string>
     <string name="wandkit_access_gate_help_link">Trebaš kôd?</string>
     <string name="wandkit_access_gate_message">Upiši pozivni kôd za nastavak.</string>

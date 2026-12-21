@@ -67,6 +67,9 @@ internal const val ERROR_CODE_REVOKED = "access_code_revoked"
 /** 409: a capped (e.g. single-use) code other installs have already used up. */
 internal const val ERROR_CODE_ALREADY_USED = "access_code_already_used"
 
+/** 409: a used code that came by email; a new one was emailed to the same address. */
+internal const val ERROR_CODE_REPLACEMENT_SENT = "access_code_replacement_sent"
+
 /** 409: the inviter has spent every invite. */
 internal const val ERROR_CODE_NO_INVITES_LEFT = "referral_no_invites_left"
 

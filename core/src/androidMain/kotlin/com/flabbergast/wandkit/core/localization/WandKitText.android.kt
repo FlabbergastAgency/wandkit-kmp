@@ -14,6 +14,7 @@ internal val WandKitText.resId: Int
         WandKitText.ACCESS_GATE_ERROR_NOT_FOUND -> R.string.wandkit_access_gate_error_not_found
         WandKitText.ACCESS_GATE_ERROR_RATE_LIMITED -> R.string.wandkit_access_gate_error_rate_limited
         WandKitText.ACCESS_GATE_ERROR_REFERRAL_UNAVAILABLE -> R.string.wandkit_access_gate_error_referral_unavailable
+        WandKitText.ACCESS_GATE_ERROR_REPLACEMENT_SENT -> R.string.wandkit_access_gate_error_replacement_sent
         WandKitText.ACCESS_GATE_ERROR_REVOKED -> R.string.wandkit_access_gate_error_revoked
         WandKitText.ACCESS_GATE_HELP_LINK -> R.string.wandkit_access_gate_help_link
         WandKitText.ACCESS_GATE_MESSAGE -> R.string.wandkit_access_gate_message
